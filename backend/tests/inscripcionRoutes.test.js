@@ -61,4 +61,20 @@ describe("Pruebas de rutas de inscripciones", () => {
       "Este participante ya está inscrito en ese evento.",
     );
   });
+
+  test("no debe permitir inscripciones cuando el evento está lleno", async () => {
+    Inscripcion.crearInscripcion.mockRejectedValue(
+      new Error("EVENTO_SIN_CUPOS"),
+    );
+
+    const respuesta = await request(app).post("/api/inscripciones").send({
+      participanteId: 1,
+      eventoId: 1,
+    });
+
+    expect(respuesta.statusCode).toBe(409);
+    expect(respuesta.body.mensaje).toBe(
+      "Este evento ya no tiene cupos disponibles.",
+    );
+  });
 });
