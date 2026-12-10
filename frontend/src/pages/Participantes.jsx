@@ -19,6 +19,8 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import PersonAddIcon from "@mui/icons-material/PersonAdd";
 import EmailIcon from "@mui/icons-material/Email";
 import PhoneIcon from "@mui/icons-material/Phone";
+import PageHeader from "../components/PageHeader";
+import ConfirmDialog from "../components/ConfirmDialog";
 
 import {
   obtenerParticipantes,
@@ -32,6 +34,8 @@ function Participantes() {
   const [participanteEditando, setParticipanteEditando] = useState(null);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
+  const [dialogoAbierto, setDialogoAbierto] = useState(false);
+  const [participantePorEliminar, setParticipantePorEliminar] = useState(null);
 
   const [formulario, setFormulario] = useState({
     nombres: "",
@@ -147,10 +151,15 @@ function Participantes() {
   };
 
   // Eliminar participante de MySQL
-  const borrarParticipante = async (id) => {
-    const confirmar = window.confirm("¿Deseas eliminar este participante?");
+  // Abrir ventana de confirmación
+  const borrarParticipante = (id) => {
+    setParticipantePorEliminar(id);
+    setDialogoAbierto(true);
+  };
 
-    if (!confirmar) return;
+  // Confirmar eliminación del participante
+  const confirmarEliminacion = async () => {
+    const id = participantePorEliminar;
 
     try {
       await eliminarParticipante(id);
@@ -160,7 +169,6 @@ function Participantes() {
       }
 
       alert("Participante eliminado correctamente.");
-
       await cargarParticipantes();
     } catch (error) {
       console.error("Error al eliminar participante:", error);
@@ -169,43 +177,28 @@ function Participantes() {
         error.response?.data?.mensaje ||
           "No se pudo eliminar el participante. Verifica si tiene inscripciones.",
       );
+    } finally {
+      setDialogoAbierto(false);
+      setParticipantePorEliminar(null);
     }
   };
 
   return (
     <Box sx={{ width: "100%", maxWidth: 1200, mx: "auto" }}>
-      {/* Encabezado */}
-      <Stack
-        direction={{ xs: "column", sm: "row" }}
-        justifyContent="space-between"
-        alignItems={{ xs: "flex-start", sm: "center" }}
-        spacing={2}
-        sx={{ mb: 4 }}
-      >
-        <Box>
-          <Typography
-            variant="h4"
-            fontWeight="bold"
-            color="text.primary"
-            gutterBottom
-          >
-            Gestión de Participantes
-          </Typography>
-
-          <Typography color="text.secondary">
-            Registra y administra los participantes de los eventos
-            universitarios.
-          </Typography>
-        </Box>
-
-        <Chip
-          icon={<GroupsIcon />}
-          label={`${participantes.length} participantes`}
-          color="primary"
-          variant="outlined"
-          sx={{ fontWeight: 600 }}
-        />
-      </Stack>
+      {/* Encabezado reutilizable */}
+      <PageHeader
+        titulo="Gestión de Participantes"
+        descripcion="Registra y administra los participantes de los eventos universitarios."
+        accion={
+          <Chip
+            icon={<GroupsIcon />}
+            label={`${participantes.length} participantes`}
+            color="primary"
+            variant="outlined"
+            sx={{ fontWeight: 600 }}
+          />
+        }
+      />
 
       {/* Mensaje de error */}
       {error && (
@@ -331,6 +324,17 @@ function Participantes() {
                 </Button>
               )}
             </Stack>
+            {/* Ventana de confirmación para eliminar participantes */}
+            <ConfirmDialog
+              open={dialogoAbierto}
+              titulo="¿Eliminar este participante?"
+              mensaje="¿Estás seguro de que deseas eliminar este participante? Esta acción no se puede deshacer."
+              onCancelar={() => {
+                setDialogoAbierto(false);
+                setParticipantePorEliminar(null);
+              }}
+              onConfirmar={confirmarEliminacion}
+            />
           </Box>
         </CardContent>
       </Card>

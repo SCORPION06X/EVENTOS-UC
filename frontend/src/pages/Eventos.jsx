@@ -19,6 +19,9 @@ import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EventAvailableIcon from "@mui/icons-material/EventAvailable";
 import SearchIcon from "@mui/icons-material/Search";
+import PageHeader from "../components/PageHeader";
+import SearchBar from "../components/SearchBar";
+import ConfirmDialog from "../components/ConfirmDialog";
 
 import {
   obtenerEventos,
@@ -56,6 +59,8 @@ function Eventos() {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
   const [busqueda, setBusqueda] = useState("");
+  const [dialogoAbierto, setDialogoAbierto] = useState(false);
+  const [eventoPorEliminar, setEventoPorEliminar] = useState(null);
 
   const [formulario, setFormulario] = useState({
     nombre: "",
@@ -178,12 +183,16 @@ function Eventos() {
   };
 
   // Eliminar evento de MySQL
-  const borrarEvento = async (id) => {
-    const confirmar = window.confirm(
-      "¿Estás seguro de que deseas eliminar este evento?",
-    );
 
-    if (!confirmar) return;
+  // Abrir ventana de confirmación
+  const borrarEvento = (id) => {
+    setEventoPorEliminar(id);
+    setDialogoAbierto(true);
+  };
+
+  // Confirmar eliminación del evento
+  const confirmarEliminacion = async () => {
+    const id = eventoPorEliminar;
 
     try {
       await eliminarEvento(id);
@@ -201,42 +210,28 @@ function Eventos() {
         error.response?.data?.mensaje ||
           "No se pudo eliminar el evento. Verifica si tiene inscripciones.",
       );
+    } finally {
+      setDialogoAbierto(false);
+      setEventoPorEliminar(null);
     }
   };
 
   return (
     <Box sx={{ width: "100%", maxWidth: 1200, mx: "auto" }}>
-      {/* Encabezado */}
-      <Stack
-        direction={{ xs: "column", sm: "row" }}
-        justifyContent="space-between"
-        alignItems={{ xs: "flex-start", sm: "center" }}
-        spacing={2}
-        sx={{ mb: 4 }}
-      >
-        <Box>
-          <Typography
-            variant="h4"
-            fontWeight="bold"
-            color="text.primary"
-            gutterBottom
-          >
-            Gestión de Eventos
-          </Typography>
-
-          <Typography color="text.secondary">
-            Registra, consulta, edita y elimina eventos universitarios.
-          </Typography>
-        </Box>
-
-        <Chip
-          icon={<EventIcon />}
-          label={`${eventos.length} eventos registrados`}
-          color="primary"
-          variant="outlined"
-          sx={{ fontWeight: 600 }}
-        />
-      </Stack>
+      {/* Encabezado reutilizable */}
+      <PageHeader
+        titulo="Gestión de Eventos"
+        descripcion="Registra, consulta, edita y elimina eventos universitarios."
+        accion={
+          <Chip
+            icon={<EventIcon />}
+            label={`${eventos.length} eventos registrados`}
+            color="primary"
+            variant="outlined"
+            sx={{ fontWeight: 600 }}
+          />
+        }
+      />
 
       {/* Mensaje de error */}
       {error && (
@@ -381,6 +376,17 @@ function Eventos() {
                 </Button>
               )}
             </Stack>
+            {/* Ventana de confirmación para eliminar eventos */}
+            <ConfirmDialog
+              open={dialogoAbierto}
+              titulo="¿Eliminar este evento?"
+              mensaje="¿Estás seguro de que deseas eliminar este evento? Esta acción no se puede deshacer."
+              onCancelar={() => {
+                setDialogoAbierto(false);
+                setEventoPorEliminar(null);
+              }}
+              onConfirmar={confirmarEliminacion}
+            />
           </Box>
         </CardContent>
       </Card>
@@ -396,23 +402,12 @@ function Eventos() {
         </Typography>
       </Box>
 
-      {/* Barra de búsqueda */}
+      {/* Barra de búsqueda reutilizable */}
       {!cargando && eventos.length > 0 && (
-        <TextField
-          fullWidth
-          placeholder="Buscar evento por nombre..."
+        <SearchBar
           value={busqueda}
           onChange={(e) => setBusqueda(e.target.value)}
-          sx={{ mb: 3 }}
-          slotProps={{
-            input: {
-              startAdornment: (
-                <InputAdornment position="start">
-                  <SearchIcon color="action" />
-                </InputAdornment>
-              ),
-            },
-          }}
+          placeholder="Buscar evento por nombre..."
         />
       )}
 

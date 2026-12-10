@@ -17,7 +17,7 @@ EVENTOS UC es una aplicación web desarrollada para facilitar la gestión de eve
 
 La aplicación utiliza una arquitectura cliente-servidor, donde el frontend desarrollado con React se comunica con un backend construido con Node.js y Express. La información se almacena en una base de datos MySQL.
 
-El sistema incorpora operaciones CRUD, validaciones para el registro de inscripciones y pruebas automatizadas para verificar el funcionamiento de sus principales componentes.
+El sistema incorpora operaciones CRUD, validaciones para el registro de inscripciones, componentes reutilizables para mejorar la organización de la interfaz y pruebas automatizadas para verificar el funcionamiento de sus principales funcionalidades.
 
 ## 2. OBJETIVOS DEL PROYECTO
 
@@ -33,6 +33,8 @@ Desarrollar una aplicación web que permita administrar eventos universitarios, 
 - Evitar registros de inscripción duplicados.
 - Validar la capacidad máxima de cada evento.
 - Integrar el frontend con el backend mediante una API REST.
+- Implementar componentes reutilizables en React.
+- Incorporar funcionalidades de búsqueda y confirmación de acciones.
 - Implementar pruebas automatizadas unitarias y de integración.
 - Comprobar la comunicación entre el backend y la base de datos MySQL.
 
@@ -69,6 +71,17 @@ El proyecto utiliza una arquitectura cliente-servidor.
 ### 4.1. Frontend
 
 El frontend es responsable de mostrar la información al usuario, recibir los datos de los formularios y comunicarse con el backend mediante Axios.
+
+La interfaz está organizada mediante páginas y componentes reutilizables que permiten mantener una estructura visual uniforme y facilitar el mantenimiento del código.
+
+Los principales componentes reutilizables implementados son:
+
+- **PageHeader:** presenta los títulos, descripciones y elementos informativos de las páginas.
+- **SearchBar:** proporciona una barra de búsqueda reutilizable para filtrar información.
+- **StatCard:** muestra indicadores y estadísticas mediante tarjetas visuales.
+- **ConfirmDialog:** presenta una ventana de confirmación antes de ejecutar acciones de eliminación.
+
+También se implementó una búsqueda de eventos por nombre, que permite filtrar los resultados sin distinguir entre mayúsculas, minúsculas ni tildes.
 
 ### 4.2. Backend
 
@@ -117,16 +130,20 @@ EF_DAW/
 │   │   ├── participantesIntegracion.test.js
 │   │   └── inscripcionesIntegracion.test.js
 │   ├── server.js
-│   ├── package.json
-│   └── .env
+│   └── package.json
 │
 ├── frontend/
 │   ├── src/
 │   │   ├── assets/
 │   │   ├── components/
+│   │   │   ├── PageHeader.jsx
+│   │   │   ├── SearchBar.jsx
+│   │   │   ├── StatCard.jsx
+│   │   │   └── ConfirmDialog.jsx
 │   │   ├── pages/
 │   │   ├── services/
-│   │   └── test/
+│   │   ├── test/
+│   │   └── App.jsx
 │   ├── public/
 │   ├── package.json
 │   └── vite.config.js
@@ -195,6 +212,8 @@ La tabla utiliza claves foráneas para mantener la integridad referencial y una 
 
 Permite registrar, visualizar, actualizar y eliminar eventos universitarios.
 
+Incluye una barra de búsqueda que permite localizar eventos por su nombre, facilitando la consulta cuando existe una mayor cantidad de registros.
+
 ### 7.2. Gestión de participantes
 
 Permite registrar, consultar, modificar y eliminar participantes.
@@ -203,7 +222,7 @@ Permite registrar, consultar, modificar y eliminar participantes.
 
 Permite seleccionar un participante y un evento para registrar su inscripción.
 
-También permite consultar las inscripciones realizadas y eliminar registros.
+También permite consultar las inscripciones realizadas y eliminar registros mediante una ventana de confirmación.
 
 ### 7.4. Validación de capacidad
 
@@ -216,6 +235,17 @@ Si el evento alcanzó su capacidad, el backend rechaza una nueva inscripción y 
 La base de datos utiliza una restricción UNIQUE sobre los campos participante_id y evento_id.
 
 Cuando se intenta registrar una inscripción duplicada, el sistema rechaza la operación y comunica el resultado mediante una respuesta HTTP 409.
+
+### 7.6. Confirmación de eliminación
+
+Se implementó el componente reutilizable ConfirmDialog en los módulos de eventos, participantes e inscripciones.
+
+Antes de eliminar un registro, el sistema presenta una ventana con dos opciones:
+
+- Cancelar: cierra la ventana y conserva el registro.
+- Eliminar: confirma la acción y ejecuta la operación correspondiente mediante la API.
+
+Esta funcionalidad ayuda a prevenir eliminaciones accidentales y mantiene una experiencia uniforme en los diferentes módulos.
 
 ## 8. INTEGRACIÓN CON LA API REST
 
@@ -245,7 +275,7 @@ Las pruebas se organizaron en dos áreas: frontend y backend.
 
 ### 9.1. Pruebas del frontend
 
-Se utiliza Vitest para verificar los servicios y la comprobación inicial de la aplicación.
+Se utiliza Vitest y React Testing Library para verificar los servicios, la comprobación inicial de la aplicación y el comportamiento de la pantalla de gestión de eventos.
 
 Pruebas implementadas:
 
@@ -253,12 +283,14 @@ Pruebas implementadas:
 - Prueba del servicio de eventos.
 - Prueba del servicio de participantes.
 - Prueba del servicio de inscripciones.
+- Verificación de la búsqueda de eventos por nombre.
+- Verificación del mensaje cuando no existen coincidencias en la búsqueda.
 
 **Resultado obtenido:**
 
-- 4 pruebas aprobadas.
+- 6 pruebas aprobadas.
 - 0 pruebas fallidas.
-- 4 archivos de prueba ejecutados.
+- 5 archivos de prueba ejecutados.
 
 ### 9.2. Pruebas del backend
 
@@ -277,8 +309,9 @@ Pruebas implementadas:
 
 **Resultado obtenido:**
 
-- 8 pruebas aprobadas en total para las suites del backend.
-- 0 pruebas fallidas en las suites ejecutadas.
+- 22 pruebas aprobadas.
+- 0 pruebas fallidas.
+- 8 suites de pruebas ejecutadas.
 
 ### 9.3. Pruebas de integración con MySQL
 
@@ -332,13 +365,13 @@ También se incorporó una prueba automatizada de ruta para verificar que el bac
 
 ### 9.5. Resumen general de resultados
 
-| Área      | Suites o archivos | Pruebas aprobadas |
+| Área      | Archivos o suites | Pruebas aprobadas |
 | --------- | ----------------: | ----------------: |
-| Frontend  |                 4 |                 4 |
-| Backend   |                 8 |                22 |
-| **Total** |            **12** |            **26** |
+| Frontend  |        5 archivos |                 6 |
+| Backend   |          8 suites |                22 |
+| **Total** |            **13** |            **28** |
 
-**Resultado general:** 26 pruebas aprobadas y 0 pruebas fallidas en las ejecuciones realizadas.
+**Resultado general:** 28 pruebas aprobadas y 0 pruebas fallidas en las ejecuciones realizadas.
 
 ## 10. COMPILACIÓN Y VERIFICACIÓN DEL PROYECTO
 
@@ -350,13 +383,17 @@ Se ejecutó el comando:
 npm run build
 ```
 
-Resultado:
+Resultado de la última compilación:
 
-- 987 módulos transformados.
-- Archivos HTML, CSS y JavaScript generados.
-- Compilación finalizada correctamente.
+- 998 módulos transformados.
+- Archivo HTML generado correctamente.
+- Archivo CSS generado correctamente.
+- Archivo JavaScript generado correctamente.
+- Compilación finalizada satisfactoriamente.
 
-Se identificó una advertencia relacionada con el tamaño del archivo JavaScript principal, que supera los 500 kB después de la minificación. Esta advertencia no impidió la compilación.
+Se identificó una advertencia relacionada con el tamaño del archivo JavaScript principal, que alcanza 597.33 kB después de la minificación y 186.27 kB comprimido con gzip.
+
+Esta advertencia no impidió la compilación y no representa un error de ejecución.
 
 ### 10.2. Verificación del backend
 
@@ -369,6 +406,16 @@ npm run build
 El comando realiza una comprobación de sintaxis mediante Node.js para los archivos `server.js` y `src/app.js`.
 
 La ejecución finalizó sin errores.
+
+### 10.3. Verificación automatizada
+
+Se ejecutaron nuevamente las pruebas del frontend y backend después de implementar los componentes reutilizables.
+
+Resultados:
+
+- Frontend: 6 pruebas aprobadas.
+- Backend: 22 pruebas aprobadas.
+- Total: 28 pruebas aprobadas.
 
 ## 11. INSTALACIÓN Y EJECUCIÓN
 
@@ -469,9 +516,11 @@ La integración de React, Node.js, Express y MySQL permitió establecer una comu
 
 Asimismo, se implementaron validaciones para evitar inscripciones duplicadas y superar la capacidad máxima de los eventos.
 
-Se desarrollaron pruebas automatizadas para verificar los servicios del frontend, las rutas del backend y las operaciones de integración con MySQL.
+En el frontend se incorporaron componentes reutilizables que permiten mantener una estructura visual uniforme, facilitar el mantenimiento del código y mejorar la experiencia del usuario. También se implementaron funcionalidades de búsqueda y confirmación de eliminación en los módulos correspondientes.
 
-Los resultados obtenidos fueron satisfactorios: 26 pruebas automatizadas aprobadas y ninguna fallida en las ejecuciones realizadas.
+Se desarrollaron pruebas automatizadas para verificar los servicios del frontend, las funcionalidades de búsqueda, las rutas del backend y las operaciones de integración con MySQL.
+
+Los resultados obtenidos fueron satisfactorios: 28 pruebas automatizadas aprobadas y ninguna fallida en las ejecuciones realizadas.
 
 Finalmente, se verificó la compilación del frontend, la sintaxis del backend y se mantuvo el proyecto bajo control de versiones mediante Git y GitHub.
 

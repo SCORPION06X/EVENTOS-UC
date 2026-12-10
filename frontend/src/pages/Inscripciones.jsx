@@ -26,6 +26,8 @@ import EventAvailableIcon from "@mui/icons-material/EventAvailable";
 import DeleteIcon from "@mui/icons-material/Delete";
 import PersonAddIcon from "@mui/icons-material/PersonAdd";
 import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
+import PageHeader from "../components/PageHeader";
+import ConfirmDialog from "../components/ConfirmDialog";
 
 import {
   obtenerInscripciones,
@@ -47,7 +49,8 @@ function Inscripciones() {
   const [cargando, setCargando] = useState(true);
   const [mensaje, setMensaje] = useState("");
   const [error, setError] = useState("");
-
+  const [dialogoAbierto, setDialogoAbierto] = useState(false);
+  const [inscripcionPorEliminar, setInscripcionPorEliminar] = useState(null);
   // Consultar información desde MySQL
   const cargarDatos = async () => {
     try {
@@ -106,12 +109,15 @@ function Inscripciones() {
   };
 
   // Eliminar inscripción
-  const handleEliminar = async (id) => {
-    const confirmar = window.confirm(
-      "¿Estás seguro de eliminar esta inscripción?",
-    );
+  // Abrir ventana de confirmación
+  const handleEliminar = (id) => {
+    setInscripcionPorEliminar(id);
+    setDialogoAbierto(true);
+  };
 
-    if (!confirmar) return;
+  // Confirmar eliminación de la inscripción
+  const confirmarEliminacion = async () => {
+    const id = inscripcionPorEliminar;
 
     setMensaje("");
     setError("");
@@ -126,6 +132,9 @@ function Inscripciones() {
       setError(
         error.response?.data?.mensaje || "No se pudo eliminar la inscripción.",
       );
+    } finally {
+      setDialogoAbierto(false);
+      setInscripcionPorEliminar(null);
     }
   };
 
@@ -151,37 +160,20 @@ function Inscripciones() {
 
   return (
     <Box sx={{ width: "100%", maxWidth: 1200, mx: "auto" }}>
-      {/* Encabezado */}
-      <Stack
-        direction={{ xs: "column", sm: "row" }}
-        justifyContent="space-between"
-        alignItems={{ xs: "flex-start", sm: "center" }}
-        spacing={2}
-        sx={{ mb: 4 }}
-      >
-        <Box>
-          <Typography
-            variant="h4"
-            fontWeight="bold"
-            color="text.primary"
-            gutterBottom
-          >
-            Gestión de Inscripciones
-          </Typography>
-
-          <Typography color="text.secondary">
-            Registra participantes en los eventos de la Universidad Continental.
-          </Typography>
-        </Box>
-
-        <Chip
-          icon={<GroupsIcon />}
-          label={`${inscripciones.length} inscripciones registradas`}
-          color="primary"
-          variant="outlined"
-          sx={{ fontWeight: 600 }}
-        />
-      </Stack>
+      {/* Encabezado reutilizable */}
+      <PageHeader
+        titulo="Gestión de Inscripciones"
+        descripcion="Registra participantes en los eventos de la Universidad Continental."
+        accion={
+          <Chip
+            icon={<GroupsIcon />}
+            label={`${inscripciones.length} inscripciones registradas`}
+            color="primary"
+            variant="outlined"
+            sx={{ fontWeight: 600 }}
+          />
+        }
+      />
 
       {/* Mensajes */}
       {mensaje && (
@@ -409,6 +401,17 @@ function Inscripciones() {
           </TableBody>
         </Table>
       </TableContainer>
+      {/* Ventana de confirmación para eliminar inscripciones */}
+      <ConfirmDialog
+        open={dialogoAbierto}
+        titulo="¿Eliminar esta inscripción?"
+        mensaje="¿Estás seguro de que deseas eliminar esta inscripción? Esta acción no se puede deshacer."
+        onCancelar={() => {
+          setDialogoAbierto(false);
+          setInscripcionPorEliminar(null);
+        }}
+        onConfirmar={confirmarEliminacion}
+      />
     </Box>
   );
 }

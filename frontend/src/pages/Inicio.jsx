@@ -17,6 +17,7 @@ import GroupsIcon from "@mui/icons-material/Groups";
 import EventAvailableIcon from "@mui/icons-material/EventAvailable";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import DashboardIcon from "@mui/icons-material/Dashboard";
+import StatCard from "../components/StatCard";
 
 import { obtenerEventos } from "../services/eventoService";
 import { obtenerParticipantes } from "../services/participanteService";
@@ -168,57 +169,13 @@ function Inicio() {
           }}
         >
           {indicadores.map((indicador) => (
-            <Card
+            <StatCard
               key={indicador.titulo}
-              elevation={2}
-              sx={{
-                borderRadius: 3,
-                border: "1px solid",
-                borderColor: "divider",
-                height: "100%",
-              }}
-            >
-              <CardContent sx={{ p: 3 }}>
-                <Stack
-                  direction="row"
-                  justifyContent="space-between"
-                  alignItems="center"
-                >
-                  <Box>
-                    <Typography
-                      variant="body2"
-                      color="text.secondary"
-                      fontWeight="medium"
-                    >
-                      {indicador.titulo}
-                    </Typography>
-
-                    <Typography
-                      variant="h3"
-                      fontWeight="bold"
-                      sx={{ mt: 1, color: indicador.color }}
-                    >
-                      {indicador.cantidad}
-                    </Typography>
-                  </Box>
-
-                  <Box
-                    sx={{
-                      width: 65,
-                      height: 65,
-                      borderRadius: 3,
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      backgroundColor: indicador.fondo,
-                      color: indicador.color,
-                    }}
-                  >
-                    {indicador.icono}
-                  </Box>
-                </Stack>
-              </CardContent>
-            </Card>
+              titulo={indicador.titulo}
+              valor={indicador.cantidad}
+              icono={indicador.icono}
+              color={indicador.color}
+            />
           ))}
         </Box>
       )}
