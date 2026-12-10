@@ -1,8 +1,10 @@
 import { useState, useEffect } from "react";
+
 import {
   Box,
   Typography,
-  Paper,
+  Card,
+  CardContent,
   TextField,
   MenuItem,
   Button,
@@ -14,7 +16,16 @@ import {
   TableRow,
   Alert,
   CircularProgress,
+  Chip,
+  Stack,
 } from "@mui/material";
+
+import GroupsIcon from "@mui/icons-material/Groups";
+import EventIcon from "@mui/icons-material/Event";
+import EventAvailableIcon from "@mui/icons-material/EventAvailable";
+import DeleteIcon from "@mui/icons-material/Delete";
+import PersonAddIcon from "@mui/icons-material/PersonAdd";
+import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
 
 import {
   obtenerInscripciones,
@@ -37,6 +48,7 @@ function Inscripciones() {
   const [mensaje, setMensaje] = useState("");
   const [error, setError] = useState("");
 
+  // Consultar información desde MySQL
   const cargarDatos = async () => {
     try {
       setCargando(true);
@@ -65,6 +77,7 @@ function Inscripciones() {
     cargarDatos();
   }, []);
 
+  // Registrar una nueva inscripción
   const handleRegistrar = async () => {
     setMensaje("");
     setError("");
@@ -92,6 +105,7 @@ function Inscripciones() {
     }
   };
 
+  // Eliminar inscripción
   const handleEliminar = async (id) => {
     const confirmar = window.confirm(
       "¿Estás seguro de eliminar esta inscripción?",
@@ -104,7 +118,9 @@ function Inscripciones() {
 
     try {
       const respuesta = await eliminarInscripcion(id);
+
       setMensaje(respuesta.mensaje);
+
       await cargarDatos();
     } catch (error) {
       setError(
@@ -115,110 +131,216 @@ function Inscripciones() {
 
   if (cargando) {
     return (
-      <Box sx={{ p: 3, textAlign: "center" }}>
+      <Box
+        sx={{
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+          p: 5,
+        }}
+      >
         <CircularProgress />
-        <Typography sx={{ mt: 2 }}>Cargando inscripciones...</Typography>
+
+        <Typography sx={{ mt: 2 }} color="text.secondary">
+          Cargando inscripciones...
+        </Typography>
       </Box>
     );
   }
 
   return (
-    <Box sx={{ p: 3 }}>
-      <Typography variant="h4" fontWeight="bold" gutterBottom>
-        Gestión de Inscripciones
-      </Typography>
+    <Box sx={{ width: "100%", maxWidth: 1200, mx: "auto" }}>
+      {/* Encabezado */}
+      <Stack
+        direction={{ xs: "column", sm: "row" }}
+        justifyContent="space-between"
+        alignItems={{ xs: "flex-start", sm: "center" }}
+        spacing={2}
+        sx={{ mb: 4 }}
+      >
+        <Box>
+          <Typography
+            variant="h4"
+            fontWeight="bold"
+            color="text.primary"
+            gutterBottom
+          >
+            Gestión de Inscripciones
+          </Typography>
 
-      <Typography color="text.secondary" sx={{ mb: 3 }}>
-        Registra participantes en los eventos de la Universidad Continental.
-      </Typography>
+          <Typography color="text.secondary">
+            Registra participantes en los eventos de la Universidad Continental.
+          </Typography>
+        </Box>
 
+        <Chip
+          icon={<GroupsIcon />}
+          label={`${inscripciones.length} inscripciones registradas`}
+          color="primary"
+          variant="outlined"
+          sx={{ fontWeight: 600 }}
+        />
+      </Stack>
+
+      {/* Mensajes */}
       {mensaje && (
-        <Alert severity="success" sx={{ mb: 2 }}>
+        <Alert severity="success" sx={{ mb: 3 }}>
           {mensaje}
         </Alert>
       )}
 
       {error && (
-        <Alert severity="error" sx={{ mb: 2 }}>
+        <Alert severity="error" sx={{ mb: 3 }}>
           {error}
         </Alert>
       )}
 
-      <Paper sx={{ p: 3, mb: 4 }}>
-        <Typography variant="h6" fontWeight="bold" gutterBottom>
-          Registrar nueva inscripción
+      {/* Formulario de inscripción */}
+      <Card
+        elevation={2}
+        sx={{
+          borderRadius: 3,
+          mb: 5,
+          border: "1px solid",
+          borderColor: "divider",
+        }}
+      >
+        <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
+          <Stack
+            direction="row"
+            alignItems="center"
+            spacing={1.5}
+            sx={{ mb: 3 }}
+          >
+            <PersonAddIcon color="primary" />
+
+            <Typography variant="h6" fontWeight="bold">
+              Registrar nueva inscripción
+            </Typography>
+          </Stack>
+
+          <Box
+            sx={{
+              display: "grid",
+              gridTemplateColumns: {
+                xs: "1fr",
+                sm: "repeat(2, minmax(0, 1fr))",
+              },
+              gap: 2,
+            }}
+          >
+            <TextField
+              select
+              fullWidth
+              label="Seleccionar participante"
+              value={participanteId}
+              onChange={(e) => setParticipanteId(e.target.value)}
+            >
+              {participantes.map((participante) => (
+                <MenuItem key={participante.id} value={participante.id}>
+                  {participante.nombres} {participante.apellidos}
+                </MenuItem>
+              ))}
+            </TextField>
+
+            <TextField
+              select
+              fullWidth
+              label="Seleccionar evento"
+              value={eventoId}
+              onChange={(e) => setEventoId(e.target.value)}
+            >
+              {eventos.map((evento) => (
+                <MenuItem key={evento.id} value={evento.id}>
+                  {evento.nombre}
+                </MenuItem>
+              ))}
+            </TextField>
+
+            <Stack
+              direction={{ xs: "column", sm: "row" }}
+              spacing={1.5}
+              sx={{ gridColumn: { xs: "auto", sm: "1 / -1" } }}
+            >
+              <Button
+                variant="contained"
+                size="large"
+                startIcon={<EventAvailableIcon />}
+                onClick={handleRegistrar}
+                disabled={participantes.length === 0 || eventos.length === 0}
+                sx={{
+                  borderRadius: 2,
+                  px: 3,
+                  fontWeight: "bold",
+                }}
+              >
+                Registrar inscripción
+              </Button>
+            </Stack>
+          </Box>
+
+          {participantes.length === 0 && (
+            <Alert severity="info" sx={{ mt: 2 }}>
+              Primero debes registrar participantes.
+            </Alert>
+          )}
+
+          {eventos.length === 0 && (
+            <Alert severity="info" sx={{ mt: 2 }}>
+              Primero debes registrar eventos.
+            </Alert>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Tabla de participantes inscritos */}
+      <Box sx={{ mb: 3 }}>
+        <Typography variant="h5" fontWeight="bold" gutterBottom>
+          Participantes inscritos
         </Typography>
 
-        <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap", mt: 2 }}>
-          <TextField
-            select
-            label="Seleccionar participante"
-            value={participanteId}
-            onChange={(e) => setParticipanteId(e.target.value)}
-            sx={{ minWidth: 250, flex: 1 }}
-          >
-            {participantes.map((participante) => (
-              <MenuItem key={participante.id} value={participante.id}>
-                {participante.nombres} {participante.apellidos}
-              </MenuItem>
-            ))}
-          </TextField>
+        <Typography variant="body2" color="text.secondary">
+          Consulta los participantes registrados en cada evento.
+        </Typography>
+      </Box>
 
-          <TextField
-            select
-            label="Seleccionar evento"
-            value={eventoId}
-            onChange={(e) => setEventoId(e.target.value)}
-            sx={{ minWidth: 250, flex: 1 }}
-          >
-            {eventos.map((evento) => (
-              <MenuItem key={evento.id} value={evento.id}>
-                {evento.nombre}
-              </MenuItem>
-            ))}
-          </TextField>
-
-          <Button
-            variant="contained"
-            onClick={handleRegistrar}
-            sx={{ minHeight: 56 }}
-          >
-            Registrar inscripción
-          </Button>
-        </Box>
-
-        {participantes.length === 0 && (
-          <Typography color="text.secondary" sx={{ mt: 2 }}>
-            Primero debes registrar participantes.
-          </Typography>
-        )}
-
-        {eventos.length === 0 && (
-          <Typography color="text.secondary" sx={{ mt: 1 }}>
-            Primero debes registrar eventos.
-          </Typography>
-        )}
-      </Paper>
-
-      <Typography variant="h6" fontWeight="bold" sx={{ mb: 2 }}>
-        Participantes inscritos
-      </Typography>
-
-      <TableContainer component={Paper}>
-        <Table>
+      <TableContainer
+        component={Card}
+        elevation={2}
+        sx={{
+          borderRadius: 3,
+          border: "1px solid",
+          borderColor: "divider",
+          overflowX: "auto",
+        }}
+      >
+        <Table sx={{ minWidth: 650 }}>
           <TableHead>
-            <TableRow>
-              <TableCell>
-                <strong>Participante</strong>
+            <TableRow sx={{ backgroundColor: "action.hover" }}>
+              <TableCell sx={{ fontWeight: "bold" }}>
+                <Stack direction="row" spacing={1} alignItems="center">
+                  <GroupsIcon color="primary" fontSize="small" />
+                  Participante
+                </Stack>
               </TableCell>
-              <TableCell>
-                <strong>Evento</strong>
+
+              <TableCell sx={{ fontWeight: "bold" }}>
+                <Stack direction="row" spacing={1} alignItems="center">
+                  <EventIcon color="primary" fontSize="small" />
+                  Evento
+                </Stack>
               </TableCell>
-              <TableCell>
-                <strong>Fecha de inscripción</strong>
+
+              <TableCell sx={{ fontWeight: "bold" }}>
+                <Stack direction="row" spacing={1} alignItems="center">
+                  <CalendarMonthIcon color="primary" fontSize="small" />
+                  Fecha de inscripción
+                </Stack>
               </TableCell>
-              <TableCell align="center">
-                <strong>Acciones</strong>
+
+              <TableCell align="center" sx={{ fontWeight: "bold" }}>
+                Acciones
               </TableCell>
             </TableRow>
           </TableHead>
@@ -226,9 +348,19 @@ function Inscripciones() {
           <TableBody>
             {inscripciones.length > 0 ? (
               inscripciones.map((inscripcion) => (
-                <TableRow key={inscripcion.id}>
+                <TableRow
+                  key={inscripcion.id}
+                  hover
+                  sx={{
+                    "&:last-child td": {
+                      borderBottom: 0,
+                    },
+                  }}
+                >
                   <TableCell>
-                    {inscripcion.nombres} {inscripcion.apellidos}
+                    <Typography fontWeight={600}>
+                      {inscripcion.nombres} {inscripcion.apellidos}
+                    </Typography>
                   </TableCell>
 
                   <TableCell>{inscripcion.nombreEvento}</TableCell>
@@ -240,7 +372,9 @@ function Inscripciones() {
                       color="error"
                       variant="outlined"
                       size="small"
+                      startIcon={<DeleteIcon />}
                       onClick={() => handleEliminar(inscripcion.id)}
+                      sx={{ borderRadius: 2 }}
                     >
                       Eliminar
                     </Button>
@@ -249,8 +383,26 @@ function Inscripciones() {
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={4} align="center">
-                  Todavía no hay inscripciones registradas.
+                <TableCell colSpan={4} align="center" sx={{ py: 5 }}>
+                  <EventIcon
+                    sx={{
+                      fontSize: 45,
+                      color: "text.secondary",
+                      mb: 1,
+                    }}
+                  />
+
+                  <Typography fontWeight="medium">
+                    Todavía no hay inscripciones registradas.
+                  </Typography>
+
+                  <Typography
+                    variant="body2"
+                    color="text.secondary"
+                    sx={{ mt: 1 }}
+                  >
+                    Utiliza el formulario para registrar la primera inscripción.
+                  </Typography>
                 </TableCell>
               </TableRow>
             )}

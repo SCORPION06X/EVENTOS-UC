@@ -19,7 +19,7 @@ import GroupsIcon from "@mui/icons-material/Groups";
 import EventAvailableIcon from "@mui/icons-material/EventAvailable";
 import HowToRegIcon from "@mui/icons-material/HowToReg";
 
-import Inicio from "./pages/inicio";
+import Inicio from "./pages/Inicio";
 import Eventos from "./pages/Eventos";
 import Participantes from "./pages/Participantes";
 import Inscripciones from "./pages/Inscripciones";
@@ -134,7 +134,7 @@ function App() {
 
         <Box component="main" sx={{ flexGrow: 1, p: 4 }}>
           <Routes>
-            <Route path="/" element={<InicioDashboard />} />
+            <Route path="/" element={<Inicio />} />
             <Route path="/inicio" element={<Inicio />} />
             <Route path="/eventos" element={<Eventos />} />
             <Route path="/participantes" element={<Participantes />} />

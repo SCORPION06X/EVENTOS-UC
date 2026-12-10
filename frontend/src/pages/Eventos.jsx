@@ -7,7 +7,6 @@ import {
   TextField,
   Card,
   CardContent,
-  Grid,
   Stack,
   Chip,
   CircularProgress,
@@ -61,7 +60,6 @@ function Eventos() {
       setError("");
 
       const datos = await obtenerEventos();
-
       setEventos(datos);
     } catch (error) {
       console.error("Error al cargar eventos:", error);
@@ -126,11 +124,9 @@ function Eventos() {
     try {
       if (eventoEditando !== null) {
         await actualizarEvento(eventoEditando, datosEvento);
-
         alert("Evento actualizado correctamente.");
       } else {
         await registrarEvento(datosEvento);
-
         alert("Evento registrado correctamente.");
       }
 
@@ -180,7 +176,6 @@ function Eventos() {
       }
 
       alert("Evento eliminado correctamente.");
-
       await cargarEventos();
     } catch (error) {
       console.error("Error al eliminar evento:", error);
@@ -193,7 +188,7 @@ function Eventos() {
   };
 
   return (
-    <Box>
+    <Box sx={{ width: "100%", maxWidth: 1200, mx: "auto" }}>
       {/* Encabezado */}
       <Stack
         direction={{ xs: "column", sm: "row" }}
@@ -203,7 +198,12 @@ function Eventos() {
         sx={{ mb: 4 }}
       >
         <Box>
-          <Typography variant="h4" fontWeight="bold" gutterBottom>
+          <Typography
+            variant="h4"
+            fontWeight="bold"
+            color="text.primary"
+            gutterBottom
+          >
             Gestión de Eventos
           </Typography>
 
@@ -217,6 +217,7 @@ function Eventos() {
           label={`${eventos.length} eventos registrados`}
           color="primary"
           variant="outlined"
+          sx={{ fontWeight: 600 }}
         />
       </Stack>
 
@@ -228,9 +229,22 @@ function Eventos() {
       )}
 
       {/* Formulario */}
-      <Card sx={{ borderRadius: 3, mb: 4 }}>
-        <CardContent sx={{ p: 3 }}>
-          <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 3 }}>
+      <Card
+        elevation={2}
+        sx={{
+          borderRadius: 3,
+          mb: 5,
+          border: "1px solid",
+          borderColor: "divider",
+        }}
+      >
+        <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
+          <Stack
+            direction="row"
+            alignItems="center"
+            spacing={1.5}
+            sx={{ mb: 3 }}
+          >
             {eventoEditando !== null ? (
               <EditIcon color="primary" />
             ) : (
@@ -244,115 +258,152 @@ function Eventos() {
             </Typography>
           </Stack>
 
-          <Box component="form" onSubmit={manejarEnvio}>
-            <Grid container spacing={2}>
-              <Grid item xs={12} md={6}>
-                <TextField
-                  fullWidth
-                  label="Nombre del evento"
-                  name="nombre"
-                  value={formulario.nombre}
-                  onChange={manejarCambio}
-                  required
-                />
-              </Grid>
+          <Box
+            component="form"
+            onSubmit={manejarEnvio}
+            sx={{
+              display: "grid",
+              gridTemplateColumns: {
+                xs: "1fr",
+                sm: "repeat(2, minmax(0, 1fr))",
+              },
+              gap: 2,
+            }}
+          >
+            <TextField
+              fullWidth
+              label="Nombre del evento"
+              name="nombre"
+              value={formulario.nombre}
+              onChange={manejarCambio}
+              required
+            />
 
-              <Grid item xs={12} md={6}>
-                <TextField
-                  fullWidth
-                  label="Fecha del evento"
-                  name="fecha"
-                  type="date"
-                  value={formulario.fecha}
-                  onChange={manejarCambio}
-                  InputLabelProps={{ shrink: true }}
-                  required
-                />
-              </Grid>
+            <TextField
+              fullWidth
+              label="Fecha del evento"
+              name="fecha"
+              type="date"
+              value={formulario.fecha}
+              onChange={manejarCambio}
+              slotProps={{
+                inputLabel: {
+                  shrink: true,
+                },
+              }}
+              required
+            />
 
-              <Grid item xs={12}>
-                <TextField
-                  fullWidth
-                  label="Descripción del evento"
-                  name="descripcion"
-                  value={formulario.descripcion}
-                  onChange={manejarCambio}
-                  multiline
-                  rows={3}
-                />
-              </Grid>
+            <TextField
+              fullWidth
+              label="Lugar"
+              name="lugar"
+              value={formulario.lugar}
+              onChange={manejarCambio}
+              required
+            />
 
-              <Grid item xs={12} md={6}>
-                <TextField
-                  fullWidth
-                  label="Lugar"
-                  name="lugar"
-                  value={formulario.lugar}
-                  onChange={manejarCambio}
-                  required
-                />
-              </Grid>
+            <TextField
+              fullWidth
+              label="Capacidad de participantes"
+              name="capacidad"
+              type="number"
+              value={formulario.capacidad}
+              onChange={manejarCambio}
+              inputProps={{ min: 1, step: 1 }}
+              required
+            />
 
-              <Grid item xs={12} md={6}>
-                <TextField
-                  fullWidth
-                  label="Capacidad de participantes"
-                  name="capacidad"
-                  type="number"
-                  value={formulario.capacidad}
-                  onChange={manejarCambio}
-                  inputProps={{ min: 1, step: 1 }}
-                  required
-                />
-              </Grid>
+            <TextField
+              fullWidth
+              label="Descripción del evento"
+              name="descripcion"
+              value={formulario.descripcion}
+              onChange={manejarCambio}
+              multiline
+              rows={3}
+              sx={{ gridColumn: { xs: "auto", sm: "1 / -1" } }}
+            />
 
-              <Grid item xs={12}>
-                <Stack direction="row" spacing={2}>
-                  <Button
-                    type="submit"
-                    variant="contained"
-                    size="large"
-                    startIcon={
-                      eventoEditando !== null ? (
-                        <EditIcon />
-                      ) : (
-                        <EventAvailableIcon />
-                      )
-                    }
-                  >
-                    {eventoEditando !== null
-                      ? "Guardar cambios"
-                      : "Registrar evento"}
-                  </Button>
+            <Stack
+              direction={{ xs: "column", sm: "row" }}
+              spacing={1.5}
+              sx={{ gridColumn: { xs: "auto", sm: "1 / -1" } }}
+            >
+              <Button
+                type="submit"
+                variant="contained"
+                size="large"
+                startIcon={
+                  eventoEditando !== null ? (
+                    <EditIcon />
+                  ) : (
+                    <EventAvailableIcon />
+                  )
+                }
+                sx={{
+                  borderRadius: 2,
+                  px: 3,
+                  fontWeight: "bold",
+                }}
+              >
+                {eventoEditando !== null
+                  ? "Guardar cambios"
+                  : "Registrar evento"}
+              </Button>
 
-                  {eventoEditando !== null && (
-                    <Button
-                      variant="outlined"
-                      color="inherit"
-                      onClick={limpiarFormulario}
-                    >
-                      Cancelar
-                    </Button>
-                  )}
-                </Stack>
-              </Grid>
-            </Grid>
+              {eventoEditando !== null && (
+                <Button
+                  variant="outlined"
+                  color="inherit"
+                  onClick={limpiarFormulario}
+                  size="large"
+                  sx={{ borderRadius: 2 }}
+                >
+                  Cancelar
+                </Button>
+              )}
+            </Stack>
           </Box>
         </CardContent>
       </Card>
 
       {/* Lista de eventos */}
-      <Typography variant="h5" fontWeight="bold" sx={{ mb: 3 }}>
-        Eventos registrados
-      </Typography>
+      <Box sx={{ mb: 3 }}>
+        <Typography variant="h5" fontWeight="bold" gutterBottom>
+          Eventos registrados
+        </Typography>
+
+        <Typography color="text.secondary" variant="body2">
+          Consulta y administra los eventos disponibles.
+        </Typography>
+      </Box>
 
       {cargando ? (
-        <Box sx={{ display: "flex", justifyContent: "center", p: 4 }}>
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "center",
+            p: 5,
+          }}
+        >
           <CircularProgress />
         </Box>
       ) : eventos.length === 0 ? (
-        <Card sx={{ borderRadius: 3, textAlign: "center", p: 4 }}>
-          <EventIcon sx={{ fontSize: 55, color: "text.secondary", mb: 1 }} />
+        <Card
+          sx={{
+            borderRadius: 3,
+            textAlign: "center",
+            p: 4,
+          }}
+        >
+          <EventIcon
+            sx={{
+              fontSize: 55,
+              color: "text.secondary",
+              mb: 1,
+            }}
+          />
 
           <Typography variant="h6">
             Todavía no hay eventos registrados
@@ -363,72 +414,106 @@ function Eventos() {
           </Typography>
         </Card>
       ) : (
-        <Grid container spacing={3}>
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: {
+              xs: "1fr",
+              sm: "repeat(2, minmax(0, 1fr))",
+              lg: "repeat(3, minmax(0, 1fr))",
+            },
+            gap: 3,
+          }}
+        >
           {eventos.map((evento) => (
-            <Grid item xs={12} md={6} lg={4} key={evento.id}>
-              <Card
-                sx={{
-                  borderRadius: 3,
-                  height: "100%",
-                  display: "flex",
-                  flexDirection: "column",
-                }}
-              >
-                <CardContent sx={{ flexGrow: 1 }}>
-                  <Chip
-                    label="Evento registrado"
-                    color="success"
-                    size="small"
-                    sx={{ mb: 2 }}
-                  />
+            <Card
+              key={evento.id}
+              elevation={2}
+              sx={{
+                borderRadius: 3,
+                height: "100%",
+                display: "flex",
+                flexDirection: "column",
+                border: "1px solid",
+                borderColor: "divider",
+                transition: "transform 0.2s, box-shadow 0.2s",
+                "&:hover": {
+                  transform: "translateY(-4px)",
+                  boxShadow: 5,
+                },
+              }}
+            >
+              <CardContent sx={{ flexGrow: 1, p: 3 }}>
+                <Chip
+                  label="Evento registrado"
+                  color="success"
+                  size="small"
+                  sx={{ mb: 2, fontWeight: 600 }}
+                />
 
-                  <Typography variant="h6" fontWeight="bold" gutterBottom>
-                    {evento.nombre}
-                  </Typography>
+                <Typography
+                  variant="h6"
+                  fontWeight="bold"
+                  gutterBottom
+                  sx={{ overflowWrap: "anywhere" }}
+                >
+                  {evento.nombre}
+                </Typography>
 
-                  <Typography color="text.secondary" sx={{ mb: 1 }}>
-                    <strong>Fecha:</strong> {normalizarFecha(evento.fecha)}
-                  </Typography>
+                <Stack spacing={1.5} sx={{ mt: 2 }}>
+                  <Stack direction="row" spacing={1} alignItems="center">
+                    <EventIcon color="primary" fontSize="small" />
+                    <Typography variant="body2" color="text.secondary">
+                      <strong>Fecha:</strong> {normalizarFecha(evento.fecha)}
+                    </Typography>
+                  </Stack>
 
-                  <Typography color="text.secondary" sx={{ mb: 1 }}>
+                  <Typography variant="body2" color="text.secondary">
                     <strong>Lugar:</strong> {evento.lugar}
                   </Typography>
 
-                  <Typography color="text.secondary" sx={{ mb: 1 }}>
+                  <Typography variant="body2" color="text.secondary">
                     <strong>Capacidad:</strong> {evento.capacidad} personas
                   </Typography>
+                </Stack>
 
-                  <Typography sx={{ mt: 2 }}>
-                    {evento.descripcion || "Sin descripción."}
-                  </Typography>
-                </CardContent>
+                <Typography
+                  variant="body2"
+                  sx={{
+                    mt: 2.5,
+                    lineHeight: 1.7,
+                    overflowWrap: "anywhere",
+                  }}
+                >
+                  {evento.descripcion || "Sin descripción."}
+                </Typography>
+              </CardContent>
 
-                <Box sx={{ p: 2, pt: 0 }}>
-                  <Stack direction="row" spacing={1}>
-                    <Button
-                      fullWidth
-                      variant="outlined"
-                      startIcon={<EditIcon />}
-                      onClick={() => editarEvento(evento)}
-                    >
-                      Editar
-                    </Button>
+              <Box sx={{ p: 2, pt: 0 }}>
+                <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
+                  <Button
+                    fullWidth
+                    variant="outlined"
+                    startIcon={<EditIcon />}
+                    onClick={() => editarEvento(evento)}
+                  >
+                    Editar
+                  </Button>
 
-                    <Button
-                      fullWidth
-                      variant="outlined"
-                      color="error"
-                      startIcon={<DeleteIcon />}
-                      onClick={() => borrarEvento(evento.id)}
-                    >
-                      Eliminar
-                    </Button>
-                  </Stack>
-                </Box>
-              </Card>
-            </Grid>
+                  <Button
+                    fullWidth
+                    variant="outlined"
+                    color="error"
+                    startIcon={<DeleteIcon />}
+                    onClick={() => borrarEvento(evento.id)}
+                  >
+                    Eliminar
+                  </Button>
+                </Stack>
+              </Box>
+            </Card>
           ))}
-        </Grid>
+        </Box>
       )}
     </Box>
   );

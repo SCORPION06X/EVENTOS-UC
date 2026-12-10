@@ -7,7 +7,6 @@ import {
   TextField,
   Card,
   CardContent,
-  Grid,
   Stack,
   Chip,
   CircularProgress,
@@ -17,6 +16,9 @@ import {
 import GroupsIcon from "@mui/icons-material/Groups";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
+import PersonAddIcon from "@mui/icons-material/PersonAdd";
+import EmailIcon from "@mui/icons-material/Email";
+import PhoneIcon from "@mui/icons-material/Phone";
 
 import {
   obtenerParticipantes,
@@ -45,7 +47,6 @@ function Participantes() {
       setError("");
 
       const datos = await obtenerParticipantes();
-
       setParticipantes(datos);
     } catch (error) {
       console.error("Error al cargar participantes:", error);
@@ -172,7 +173,7 @@ function Participantes() {
   };
 
   return (
-    <Box>
+    <Box sx={{ width: "100%", maxWidth: 1200, mx: "auto" }}>
       {/* Encabezado */}
       <Stack
         direction={{ xs: "column", sm: "row" }}
@@ -182,7 +183,12 @@ function Participantes() {
         sx={{ mb: 4 }}
       >
         <Box>
-          <Typography variant="h4" fontWeight="bold" gutterBottom>
+          <Typography
+            variant="h4"
+            fontWeight="bold"
+            color="text.primary"
+            gutterBottom
+          >
             Gestión de Participantes
           </Typography>
 
@@ -197,6 +203,7 @@ function Participantes() {
           label={`${participantes.length} participantes`}
           color="primary"
           variant="outlined"
+          sx={{ fontWeight: 600 }}
         />
       </Stack>
 
@@ -208,107 +215,162 @@ function Participantes() {
       )}
 
       {/* Formulario */}
-      <Card sx={{ borderRadius: 3, mb: 4 }}>
-        <CardContent sx={{ p: 3 }}>
-          <Typography variant="h6" fontWeight="bold" sx={{ mb: 3 }}>
-            {participanteEditando !== null
-              ? "Editar participante"
-              : "Registrar nuevo participante"}
-          </Typography>
+      <Card
+        elevation={2}
+        sx={{
+          borderRadius: 3,
+          mb: 5,
+          border: "1px solid",
+          borderColor: "divider",
+        }}
+      >
+        <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
+          <Stack
+            direction="row"
+            alignItems="center"
+            spacing={1.5}
+            sx={{ mb: 3 }}
+          >
+            {participanteEditando !== null ? (
+              <EditIcon color="primary" />
+            ) : (
+              <PersonAddIcon color="primary" />
+            )}
 
-          <Box component="form" onSubmit={manejarEnvio}>
-            <Grid container spacing={2}>
-              <Grid item xs={12} md={6}>
-                <TextField
-                  fullWidth
-                  label="Nombres"
-                  name="nombres"
-                  value={formulario.nombres}
-                  onChange={manejarCambio}
-                  required
-                />
-              </Grid>
+            <Typography variant="h6" fontWeight="bold">
+              {participanteEditando !== null
+                ? "Editar participante"
+                : "Registrar nuevo participante"}
+            </Typography>
+          </Stack>
 
-              <Grid item xs={12} md={6}>
-                <TextField
-                  fullWidth
-                  label="Apellidos"
-                  name="apellidos"
-                  value={formulario.apellidos}
-                  onChange={manejarCambio}
-                  required
-                />
-              </Grid>
+          <Box
+            component="form"
+            onSubmit={manejarEnvio}
+            sx={{
+              display: "grid",
+              gridTemplateColumns: {
+                xs: "1fr",
+                sm: "repeat(2, minmax(0, 1fr))",
+              },
+              gap: 2,
+            }}
+          >
+            <TextField
+              fullWidth
+              label="Nombres"
+              name="nombres"
+              value={formulario.nombres}
+              onChange={manejarCambio}
+              required
+            />
 
-              <Grid item xs={12} md={6}>
-                <TextField
-                  fullWidth
-                  label="Correo electrónico"
-                  name="correo"
-                  type="email"
-                  value={formulario.correo}
-                  onChange={manejarCambio}
-                  required
-                />
-              </Grid>
+            <TextField
+              fullWidth
+              label="Apellidos"
+              name="apellidos"
+              value={formulario.apellidos}
+              onChange={manejarCambio}
+              required
+            />
 
-              <Grid item xs={12} md={6}>
-                <TextField
-                  fullWidth
-                  label="Teléfono"
-                  name="telefono"
-                  value={formulario.telefono}
-                  onChange={manejarCambio}
-                />
-              </Grid>
+            <TextField
+              fullWidth
+              label="Correo electrónico"
+              name="correo"
+              type="email"
+              value={formulario.correo}
+              onChange={manejarCambio}
+              required
+            />
 
-              <Grid item xs={12}>
-                <Stack direction="row" spacing={2}>
-                  <Button
-                    type="submit"
-                    variant="contained"
-                    size="large"
-                    startIcon={
-                      participanteEditando !== null ? (
-                        <EditIcon />
-                      ) : (
-                        <GroupsIcon />
-                      )
-                    }
-                  >
-                    {participanteEditando !== null
-                      ? "Guardar cambios"
-                      : "Registrar participante"}
-                  </Button>
+            <TextField
+              fullWidth
+              label="Teléfono"
+              name="telefono"
+              value={formulario.telefono}
+              onChange={manejarCambio}
+            />
 
-                  {participanteEditando !== null && (
-                    <Button
-                      variant="outlined"
-                      color="inherit"
-                      onClick={limpiarFormulario}
-                    >
-                      Cancelar
-                    </Button>
-                  )}
-                </Stack>
-              </Grid>
-            </Grid>
+            <Stack
+              direction={{ xs: "column", sm: "row" }}
+              spacing={1.5}
+              sx={{ gridColumn: { xs: "auto", sm: "1 / -1" } }}
+            >
+              <Button
+                type="submit"
+                variant="contained"
+                size="large"
+                startIcon={
+                  participanteEditando !== null ? (
+                    <EditIcon />
+                  ) : (
+                    <PersonAddIcon />
+                  )
+                }
+                sx={{
+                  borderRadius: 2,
+                  px: 3,
+                  fontWeight: "bold",
+                }}
+              >
+                {participanteEditando !== null
+                  ? "Guardar cambios"
+                  : "Registrar participante"}
+              </Button>
+
+              {participanteEditando !== null && (
+                <Button
+                  variant="outlined"
+                  color="inherit"
+                  onClick={limpiarFormulario}
+                  size="large"
+                  sx={{ borderRadius: 2 }}
+                >
+                  Cancelar
+                </Button>
+              )}
+            </Stack>
           </Box>
         </CardContent>
       </Card>
 
       {/* Lista de participantes */}
-      <Typography variant="h5" fontWeight="bold" sx={{ mb: 3 }}>
-        Participantes registrados
-      </Typography>
+      <Box sx={{ mb: 3 }}>
+        <Typography variant="h5" fontWeight="bold" gutterBottom>
+          Participantes registrados
+        </Typography>
+
+        <Typography color="text.secondary" variant="body2">
+          Consulta y administra los participantes registrados.
+        </Typography>
+      </Box>
 
       {cargando ? (
-        <Box sx={{ display: "flex", justifyContent: "center", p: 4 }}>
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "center",
+            p: 5,
+          }}
+        >
           <CircularProgress />
         </Box>
       ) : participantes.length === 0 ? (
-        <Card sx={{ borderRadius: 3, textAlign: "center", p: 4 }}>
-          <GroupsIcon sx={{ fontSize: 55, color: "text.secondary", mb: 1 }} />
+        <Card
+          sx={{
+            borderRadius: 3,
+            textAlign: "center",
+            p: 4,
+          }}
+        >
+          <GroupsIcon
+            sx={{
+              fontSize: 55,
+              color: "text.secondary",
+              mb: 1,
+            }}
+          />
 
           <Typography variant="h6">
             Todavía no hay participantes registrados
@@ -319,55 +381,100 @@ function Participantes() {
           </Typography>
         </Card>
       ) : (
-        <Grid container spacing={3}>
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: {
+              xs: "1fr",
+              sm: "repeat(2, minmax(0, 1fr))",
+              lg: "repeat(3, minmax(0, 1fr))",
+            },
+            gap: 3,
+          }}
+        >
           {participantes.map((participante) => (
-            <Grid item xs={12} md={6} lg={4} key={participante.id}>
-              <Card sx={{ borderRadius: 3, height: "100%" }}>
-                <CardContent>
-                  <Chip
-                    label="Participante registrado"
-                    color="success"
-                    size="small"
-                    sx={{ mb: 2 }}
-                  />
+            <Card
+              key={participante.id}
+              elevation={2}
+              sx={{
+                borderRadius: 3,
+                height: "100%",
+                display: "flex",
+                flexDirection: "column",
+                border: "1px solid",
+                borderColor: "divider",
+                transition: "transform 0.2s, box-shadow 0.2s",
+                "&:hover": {
+                  transform: "translateY(-4px)",
+                  boxShadow: 5,
+                },
+              }}
+            >
+              <CardContent sx={{ flexGrow: 1, p: 3 }}>
+                <Chip
+                  label="Participante registrado"
+                  color="success"
+                  size="small"
+                  sx={{ mb: 2, fontWeight: 600 }}
+                />
 
-                  <Typography variant="h6" fontWeight="bold">
-                    {participante.nombres} {participante.apellidos}
-                  </Typography>
+                <Typography
+                  variant="h6"
+                  fontWeight="bold"
+                  gutterBottom
+                  sx={{ overflowWrap: "anywhere" }}
+                >
+                  {participante.nombres} {participante.apellidos}
+                </Typography>
 
-                  <Typography color="text.secondary" sx={{ mt: 1 }}>
-                    Correo: {participante.correo}
-                  </Typography>
+                <Stack spacing={1.5} sx={{ mt: 2 }}>
+                  <Stack direction="row" spacing={1} alignItems="flex-start">
+                    <EmailIcon color="primary" fontSize="small" />
 
-                  <Typography color="text.secondary">
-                    Teléfono: {participante.telefono || "No registrado"}
-                  </Typography>
-
-                  <Stack direction="row" spacing={1} sx={{ mt: 3 }}>
-                    <Button
-                      fullWidth
-                      variant="outlined"
-                      startIcon={<EditIcon />}
-                      onClick={() => editarParticipante(participante)}
+                    <Typography
+                      variant="body2"
+                      color="text.secondary"
+                      sx={{ overflowWrap: "anywhere" }}
                     >
-                      Editar
-                    </Button>
-
-                    <Button
-                      fullWidth
-                      variant="outlined"
-                      color="error"
-                      startIcon={<DeleteIcon />}
-                      onClick={() => borrarParticipante(participante.id)}
-                    >
-                      Eliminar
-                    </Button>
+                      {participante.correo}
+                    </Typography>
                   </Stack>
-                </CardContent>
-              </Card>
-            </Grid>
+
+                  <Stack direction="row" spacing={1} alignItems="center">
+                    <PhoneIcon color="primary" fontSize="small" />
+
+                    <Typography variant="body2" color="text.secondary">
+                      {participante.telefono || "No registrado"}
+                    </Typography>
+                  </Stack>
+                </Stack>
+              </CardContent>
+
+              <Box sx={{ p: 2, pt: 0 }}>
+                <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
+                  <Button
+                    fullWidth
+                    variant="outlined"
+                    startIcon={<EditIcon />}
+                    onClick={() => editarParticipante(participante)}
+                  >
+                    Editar
+                  </Button>
+
+                  <Button
+                    fullWidth
+                    variant="outlined"
+                    color="error"
+                    startIcon={<DeleteIcon />}
+                    onClick={() => borrarParticipante(participante.id)}
+                  >
+                    Eliminar
+                  </Button>
+                </Stack>
+              </Box>
+            </Card>
           ))}
-        </Grid>
+        </Box>
       )}
     </Box>
   );
