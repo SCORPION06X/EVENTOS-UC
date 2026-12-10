@@ -11,12 +11,14 @@ import {
   Chip,
   CircularProgress,
   Alert,
+  InputAdornment,
 } from "@mui/material";
 
 import EventIcon from "@mui/icons-material/Event";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EventAvailableIcon from "@mui/icons-material/EventAvailable";
+import SearchIcon from "@mui/icons-material/Search";
 
 import {
   obtenerEventos,
@@ -39,11 +41,21 @@ function normalizarFecha(fecha) {
   return `${anio}-${mes}-${dia}`;
 }
 
+// Normalizar texto para buscar sin distinguir tildes ni mayúsculas.
+function normalizarTexto(texto = "") {
+  return texto
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+}
+
 function Eventos() {
   const [eventos, setEventos] = useState([]);
   const [eventoEditando, setEventoEditando] = useState(null);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
+  const [busqueda, setBusqueda] = useState("");
 
   const [formulario, setFormulario] = useState({
     nombre: "",
@@ -76,6 +88,11 @@ function Eventos() {
   useEffect(() => {
     cargarEventos();
   }, []);
+
+  // Filtrar eventos por nombre
+  const eventosFiltrados = eventos.filter((evento) =>
+    normalizarTexto(evento.nombre).includes(normalizarTexto(busqueda)),
+  );
 
   // Capturar cambios del formulario
   const manejarCambio = (e) => {
@@ -379,6 +396,26 @@ function Eventos() {
         </Typography>
       </Box>
 
+      {/* Barra de búsqueda */}
+      {!cargando && eventos.length > 0 && (
+        <TextField
+          fullWidth
+          placeholder="Buscar evento por nombre..."
+          value={busqueda}
+          onChange={(e) => setBusqueda(e.target.value)}
+          sx={{ mb: 3 }}
+          slotProps={{
+            input: {
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SearchIcon color="action" />
+                </InputAdornment>
+              ),
+            },
+          }}
+        />
+      )}
+
       {cargando ? (
         <Box
           sx={{
@@ -413,6 +450,11 @@ function Eventos() {
             Utiliza el formulario para agregar tu primer evento.
           </Typography>
         </Card>
+      ) : eventosFiltrados.length === 0 ? (
+        <Alert severity="info" sx={{ borderRadius: 2 }}>
+          No se encontraron eventos con el nombre "{busqueda}". Intenta con otra
+          palabra.
+        </Alert>
       ) : (
         <Box
           sx={{
@@ -425,7 +467,7 @@ function Eventos() {
             gap: 3,
           }}
         >
-          {eventos.map((evento) => (
+          {eventosFiltrados.map((evento) => (
             <Card
               key={evento.id}
               elevation={2}
